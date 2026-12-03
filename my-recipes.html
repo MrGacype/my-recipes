@@ -16,16 +16,18 @@
       --bg: #ffffff;            /* page */
       --surface: #f5f5f3;       /* very light grey: empty photo, highlighted row */
       --text: #141414;          /* ink */
-      --muted: #6b6b68;         /* secondary text */
-      --line: #e4e4e0;          /* thin dividers */
-      --line-strong: #c8c8c3;   /* input borders */
+      --muted: #55554f;         /* secondary text */
+      --line: #d9d9d4;          /* dividers */
+      --line-strong: #a8a8a2;   /* input borders */
       --accent: #1f4a3a;        /* deep green — main action and glossary words only */
       --accent-hover: #163628;
       --danger: #9e2a1f;        /* delete only */
       --overlay: rgba(20, 20, 20, 0.35);
 
-      /* Typography: one serif family */
-      --font: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+      /* Typography: one sans-serif family (the system font: Segoe UI on Windows, San Francisco on Apple) */
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --fw-bold: 600;           /* titles and active items: semi-bold */
+      --icon-stroke: 2;         /* thickness of the line icons */
       --fs-xs: 0.75rem;
       --fs-s: 0.875rem;
       --fs-m: 1rem;
@@ -49,7 +51,7 @@
     }
 
     * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; font-size: 106.25%; }   /* 17px base text */
     body {
       margin: 0;
       font-family: var(--font);
@@ -58,7 +60,9 @@
       background: var(--bg);
       color: var(--text);
     }
-    h1, h2, h3, h4 { font-weight: 700; line-height: 1.2; }
+    h1, h2, h3, h4 { font-weight: var(--fw-bold); line-height: 1.2; }
+    strong, b { font-weight: var(--fw-bold); }
+    svg.icon { stroke-width: var(--icon-stroke); }
     a { color: inherit; }
     svg.icon { width: 18px; height: 18px; flex: 0 0 auto; }
     :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
@@ -67,7 +71,7 @@
     /* Small uppercase heading with a rule under it — used for every section title */
     .detail-section h3, .section-head, .glossary-group h3, .saved-title, .settings-section h3, .term-section h3 {
       font-size: var(--fs-xs);
-      font-weight: 700;
+      font-weight: var(--fw-bold);
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
@@ -96,7 +100,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    h1 span { font-weight: 400; font-style: italic; }
+    h1 span { font-weight: 400; }
     .header-actions { display: flex; align-items: center; gap: var(--s1); }
 
     main {
@@ -145,33 +149,85 @@
       border-radius: 0;
       padding: var(--s2) 0 var(--s2) 28px;
       font: inherit;
-      font-size: var(--fs-l);
+      font-size: var(--fs-m);
       background: none;
       color: var(--text);
     }
-    .search-box input[type="search"]::placeholder { color: var(--muted); font-style: italic; }
+    .search-box input[type="search"]::placeholder { color: var(--muted); }
     .search-box input[type="search"]:focus { outline: none; border-bottom: 2px solid var(--text); }
 
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--s2) var(--s4);
-      margin-bottom: var(--s3);
+    /* Hidden dropdowns: they keep the chosen filters; the panel below is what you see */
+    .filters { display: none; }
+
+    /* "Filters" button */
+    .filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px var(--s2);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: none;
+      color: var(--text);
+      font: inherit;
+      font-size: var(--fs-s);
+      cursor: pointer;
     }
-    .filters select {
-      flex: 1 1 100px;
-      min-width: 0;
+    .filter-toggle:hover { border-color: var(--text); }
+    .filter-toggle.active { font-weight: var(--fw-bold); border-color: var(--text); }
+    .filter-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+    /* Panel that opens under the list header */
+    .filter-panel {
+      margin: calc(-1 * var(--s2)) 0 var(--s5);
+      padding: var(--s4);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .filter-group + .filter-group { margin-top: var(--s4); }
+    .filter-label {
+      display: block;
+      margin-bottom: var(--s1);
+      color: var(--muted);
+      font-size: var(--fs-xs);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .filter-options { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
+    .filter-options button {
       padding: var(--s1) 0;
       border: none;
-      border-bottom: 1px solid var(--line-strong);
-      border-radius: 0;
+      border-bottom: 2px solid transparent;
       background: none;
       color: var(--muted);
       font: inherit;
       font-size: var(--fs-s);
       cursor: pointer;
     }
-    .filters select.active { color: var(--text); border-bottom-color: var(--text); font-weight: 700; }
+    .filter-options button:hover { color: var(--text); }
+    .filter-options button.active { color: var(--text); border-bottom-color: var(--text); }
+    .filter-options .n { margin-left: 3px; font-size: var(--fs-xs); color: var(--muted); }
+    .filter-panel-foot { display: flex; justify-content: flex-end; margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
+
+    /* Line with the filters in use: "Dessert ×  Easy ×" */
+    .active-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin: calc(-1 * var(--s3)) 0 var(--s5); }
+    .active-filters { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+    #clear-filters { margin-left: auto; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+    #clear-filters:hover { color: var(--text); }
+    .active-filters button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 0;
+      border: none;
+      background: none;
+      color: var(--text);
+      font: inherit;
+      font-size: var(--fs-s);
+      cursor: pointer;
+    }
+    .active-filters button svg.icon { width: 14px; height: 14px; color: var(--muted); }
+    .active-filters button:hover svg.icon { color: var(--text); }
 
     .list-header {
       display: flex;
@@ -184,8 +240,8 @@
       border-bottom: 1px solid var(--text);
     }
     .list-header .left { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); }
-    .list-info { margin: 0; color: var(--muted); font-size: var(--fs-s); font-style: italic; white-space: nowrap; }
-    #fav-filter.active { font-weight: 700; }
+    .list-info { margin: 0; color: var(--muted); font-size: var(--fs-s); white-space: nowrap; }
+    #fav-filter.active { font-weight: var(--fw-bold); }
 
     .view-switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); }
     .view-btn {
@@ -221,7 +277,6 @@
       justify-content: center;
       color: var(--line-strong);
       font-size: var(--fs-xxl);
-      font-style: italic;
     }
     div.thumb { aspect-ratio: auto; height: 88px; }   /* no photo: a short band with the initial */
     .recipe-card .body { padding-top: var(--s3); }
@@ -273,6 +328,7 @@
     .stars { display: inline-flex; gap: 1px; color: var(--text); }
     .stars svg.icon { width: 12px; height: 12px; }
     .stars svg.filled { fill: currentColor; }
+    .stars svg.icon { stroke-width: 1.5; }
 
     .empty { text-align: center; padding: var(--s7) var(--s4); color: var(--muted); font-style: italic; }
     .empty .icon { display: none; }
@@ -298,7 +354,7 @@
       display: block;
       margin: var(--s5) 0 6px;
       font-size: var(--fs-xs);
-      font-weight: 700;
+      font-weight: var(--fw-bold);
       letter-spacing: 0.1em;
       text-transform: uppercase;
     }
@@ -323,7 +379,7 @@
     .row .qty { flex: 0 0 6.5em; }
     .row .name, .row textarea { flex: 1; min-width: 0; }
     .row textarea { min-height: 72px; }
-    .step-num { flex: 0 0 1.6em; padding-top: 9px; color: var(--muted); font-style: italic; text-align: right; }
+    .step-num { flex: 0 0 1.6em; padding-top: 9px; color: var(--muted); font-weight: var(--fw-bold); text-align: right; }
     .remove-btn {
       flex: 0 0 36px;
       height: 40px;
@@ -365,7 +421,7 @@
     .lang-choice label + label { border-left: none; }
     .lang-choice label:first-child { border-radius: var(--radius) 0 0 var(--radius); }
     .lang-choice label:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
-    .lang-choice label:has(input:checked) { background: var(--surface); font-weight: 700; }
+    .lang-choice label:has(input:checked) { background: var(--surface); font-weight: var(--fw-bold); }
     .lang-choice input, .shop-item input[type="checkbox"], .cart-ingredients input { accent-color: var(--text); }
 
     /* ===== Recipe page ===== */
@@ -442,7 +498,7 @@
       margin-right: 0.8em;
       text-align: right;
       text-indent: 0;
-      font-weight: 700;
+      font-weight: var(--fw-bold);
       font-variant-numeric: tabular-nums;
     }
     .ing-qty.scaled { font-style: italic; }
@@ -457,9 +513,9 @@
       content: counter(step);
       position: absolute;
       left: 0;
-      top: -0.15em;
+      top: -0.1em;
       font-size: var(--fs-l);
-      font-style: italic;
+      font-weight: var(--fw-bold);
       color: var(--muted);
     }
     .detail-section p { margin: 0; }
@@ -644,6 +700,7 @@
         <span data-icon="search"></span>
         <input type="search" id="search" data-i18n-placeholder="searchPh" data-i18n-aria="searchAria" placeholder="Search a recipe or ingredient…" aria-label="Search recipes" autocomplete="off">
       </div>
+      <!-- The real filter values live in these hidden dropdowns -->
       <div id="filters" class="filters">
         <select id="f-mode" data-i18n-aria="filterModeAria" aria-label="Filter by mode"></select>
         <select id="f-category" data-i18n-aria="filterCategoryAria" aria-label="Filter by category"></select>
@@ -654,14 +711,24 @@
       </div>
       <div class="list-header">
         <div class="left">
+          <button type="button" id="filter-toggle" class="filter-toggle" aria-expanded="false" aria-controls="filter-panel"><span data-icon="filter"></span><span id="filter-toggle-text">Filters</span><span data-icon="chevron" data-icon-class="chev"></span></button>
           <button type="button" id="fav-filter" class="btn btn-ghost btn-small back-link" aria-pressed="false">Favorites</button>
           <p id="list-info" class="list-info"></p>
-          <button type="button" id="clear-filters" class="btn btn-ghost btn-small hidden" data-i18n="clear">Clear</button>
         </div>
         <div id="view-switch" class="view-switch" role="group" data-i18n-aria="display" aria-label="Display">
           <button type="button" class="view-btn" data-view="cards" data-i18n-aria="cards" aria-label="Cards"><span data-icon="grid"></span><span class="label-text" data-i18n="cardsLabel">Cards</span></button>
           <button type="button" class="view-btn" data-view="compact" data-i18n-aria="list" aria-label="List"><span data-icon="rows"></span><span class="label-text" data-i18n="listLabel">List</span></button>
         </div>
+      </div>
+      <div id="filter-panel" class="filter-panel hidden">
+        <div id="filter-groups"></div>
+        <div class="filter-panel-foot">
+          <button type="button" id="filter-done" class="btn btn-soft btn-small" data-i18n="done">Done</button>
+        </div>
+      </div>
+      <div id="active-row" class="active-row hidden">
+        <div id="active-filters" class="active-filters"></div>
+        <button type="button" id="clear-filters" class="btn btn-ghost btn-small hidden" data-i18n="clear">Clear</button>
       </div>
       <div id="recipe-list" class="recipe-list"></div>
       <div id="no-match" class="empty hidden">
@@ -942,7 +1009,7 @@
         difficulty: "Difficulty", difficultyNone: "—", diff_easy: "Easy", diff_medium: "Medium", diff_hard: "Hard",
         filterDifficultyAria: "Filter by difficulty",
         rating5: "5 stars only", rating4: "4 stars or more", rating3: "3 stars or more", ratingNone: "Not rated", ratingNotCooked: "Not cooked yet",
-        favorites: "Favorites", clear: "Clear filters",
+        favorites: "Favorites", clear: "Clear filters", filters: "Filters", filterAll: "All", done: "Done", removeFilter: "Remove filter",
         display: "Display", cards: "Cards", cardsLabel: "Cards", list: "List", listLabel: "List",
         recipe_one: "{n} recipe", recipe_other: "{n} recipes", shownOf: "{shown} of {total}",
         addFavorite: "Add to favorites", removeFavorite: "Remove from favorites",
@@ -1049,7 +1116,7 @@
         difficulty: "Difficulté", difficultyNone: "—", diff_easy: "Facile", diff_medium: "Moyen", diff_hard: "Difficile",
         filterDifficultyAria: "Filtrer par difficulté",
         rating5: "5 étoiles seulement", rating4: "4 étoiles ou plus", rating3: "3 étoiles ou plus", ratingNone: "Pas notées", ratingNotCooked: "Pas encore cuisinées",
-        favorites: "Favoris", clear: "Effacer les filtres",
+        favorites: "Favoris", clear: "Effacer les filtres", filters: "Filtres", filterAll: "Tout", done: "Terminé", removeFilter: "Retirer le filtre",
         display: "Affichage", cards: "Cartes", cardsLabel: "Cartes", list: "Liste", listLabel: "Liste",
         recipe_one: "{n} recette", recipe_other: "{n} recettes", shownOf: "{shown} sur {total}",
         addFavorite: "Ajouter aux favoris", removeFavorite: "Retirer des favoris",
@@ -1200,11 +1267,13 @@
       trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
       close: '<path d="M6 6l12 12M18 6L6 18"/>',
       grid: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
-      rows: '<path d="M4 6h16M4 12h16M4 18h16"/>'
+      rows: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+      filter: '<path d="M4 7h16M7 12h10M10 17h4"/>',
+      chevron: '<path d="M7 10l5 5 5-5"/>'
     };
     // Gives back an <svg> as text. Only our own constant drawings go in here.
     function icon(name, extraClass = "") {
-      return '<svg class="icon ' + extraClass + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON_PATHS[name] + '</svg>';
+      return '<svg class="icon ' + extraClass + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON_PATHS[name] + '</svg>';
     }
     function iconNode(name, extraClass = "") {
       const box = document.createElement("span");
@@ -1213,7 +1282,7 @@
     }
     // Fill every <span data-icon="..."> of the page
     function applyIcons() {
-      document.querySelectorAll("[data-icon]").forEach(node => node.replaceWith(iconNode(node.dataset.icon)));
+      document.querySelectorAll("[data-icon]").forEach(node => node.replaceWith(iconNode(node.dataset.icon, node.dataset.iconClass || "")));
     }
 
     // Put all the texts written in the HTML in the right language
@@ -3911,6 +3980,8 @@
         document.getElementById("view-switch").classList.add("hidden");
         document.getElementById("fav-filter").classList.add("hidden");
         document.querySelector("#list-view .list-header").classList.add("hidden");
+        setFilterPanel(false);
+        document.getElementById("active-row").classList.add("hidden");
         infoEl.textContent = "";
         return;
       }
@@ -3932,14 +4003,17 @@
 
       // Highlight the filters that are in use
       filterSelects.forEach(s => s.classList.toggle("active", s.value !== ""));
+      renderFilterPanel();
       const favButton = document.getElementById("fav-filter");
       favButton.classList.toggle("active", favoritesOnly);
-      favButton.replaceChildren(iconNode("star"), document.createTextNode(t("favorites")));
+      favButton.replaceChildren(iconNode("star"), el("span", "label-text", t("favorites")));
+      favButton.setAttribute("aria-label", t("favorites"));
       favButton.setAttribute("aria-pressed", favoritesOnly);
 
       const searching = searchInput.value.trim() !== "";
       const filtering = searching || favoritesOnly || filterSelects.some(s => s.value !== "");
       clearBtn.classList.toggle("hidden", !filtering);
+      renderActiveFilters();   // the "Clear filters" line depends on this button
 
       // Keep only the recipes that match ALL chosen filters
       const shown = recipes.filter(r =>
@@ -4394,7 +4468,7 @@
     // =====================================================
     //    TERM PAGE — everything about one glossary word
     // =====================================================
-    const CHEVRON_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
+    const CHEVRON_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>';
 
     // Which of your recipes contain this term? (uses the same matching as the blue words)
     function recipesUsing(entryId) {
@@ -5172,6 +5246,108 @@
       fillChoices(document.getElementById("c-cuisine"), CUISINES);
     }
     fillFormChoices();
+
+    // =====================================================
+    //    FILTER PANEL — one "Filters" button that opens all choices
+    // =====================================================
+    // Order of the groups in the panel, and the title of each group
+    const FILTER_GROUPS = [
+      { select: filterCategory,   title: "fCategory" },
+      { select: filterCuisine,    title: "fCuisine" },
+      { select: filterDifficulty, title: "fDifficulty" },
+      { select: filterTime,       title: "fTime" },
+      { select: filterRating,     title: "fRating" },
+      { select: filterMode,       title: "fMode" }
+    ];
+    const filterToggle = document.getElementById("filter-toggle");
+    const filterPanel = document.getElementById("filter-panel");
+    let filterPanelOpen = false;
+
+    function setFilterPanel(open) {
+      filterPanelOpen = open;
+      filterPanel.classList.toggle("hidden", !open);
+      filterToggle.setAttribute("aria-expanded", open);
+      renderActiveFilters();
+    }
+
+    // Choose a value in one of the hidden dropdowns, then redraw the list
+    function chooseFilter(select, value) {
+      select.value = value;
+      select.dispatchEvent(new Event("change"));
+    }
+
+    // "Dessert (3)" → { label: "Dessert", count: "3" }
+    function splitOption(option) {
+      const match = option.textContent.match(/^(.*) \((\d+)\)$/);
+      return match ? { label: match[1], count: match[2] } : { label: option.textContent, count: "" };
+    }
+
+    // Draw the groups of choices inside the panel, from the hidden dropdowns
+    function renderFilterPanel() {
+      const box = document.getElementById("filter-groups");
+      box.innerHTML = "";
+      for (const group of FILTER_GROUPS) {
+        const options = [...group.select.options].slice(1);   // skip the first one ("Category"…)
+        if (options.length === 0) continue;                    // nothing to choose → no group
+        const wrap = el("div", "filter-group");
+        wrap.appendChild(el("span", "filter-label", t(group.title)));
+        const row = el("div", "filter-options");
+        row.setAttribute("role", "group");
+        row.setAttribute("aria-label", t(group.title));
+
+        const all = el("button", group.select.value === "" ? "active" : "", t("filterAll"));
+        all.type = "button";
+        all.setAttribute("aria-pressed", group.select.value === "");
+        all.addEventListener("click", () => chooseFilter(group.select, ""));
+        row.appendChild(all);
+
+        for (const option of options) {
+          const { label, count } = splitOption(option);
+          const isOn = group.select.value === option.value;
+          const button = el("button", isOn ? "active" : "", label);
+          button.type = "button";
+          button.dataset.value = option.value;
+          button.setAttribute("aria-pressed", isOn);
+          if (count) button.appendChild(el("span", "n", count));
+          // tap again on the active choice = back to "All"
+          button.addEventListener("click", () => chooseFilter(group.select, isOn ? "" : option.value));
+          row.appendChild(button);
+        }
+        wrap.appendChild(row);
+        box.appendChild(wrap);
+      }
+
+      // Button text: "Filters" or "Filters (2)"
+      const used = filterSelects.filter(sel => sel.value !== "").length;
+      document.getElementById("filter-toggle-text").textContent = t("filters") + (used ? " (" + used + ")" : "");
+      filterToggle.classList.toggle("active", used > 0);
+      renderActiveFilters();
+    }
+
+    // Under the header, when the panel is closed: one small button per filter in use, with ×
+    function renderActiveFilters() {
+      const line = document.getElementById("active-filters");
+      line.innerHTML = "";
+      for (const group of FILTER_GROUPS) {
+        const select = group.select;
+        if (select.value === "") continue;
+        const option = select.options[select.selectedIndex];
+        if (!option) continue;
+        const button = el("button", "", splitOption(option).label);
+        button.type = "button";
+        button.setAttribute("aria-label", t("removeFilter") + ": " + splitOption(option).label);
+        button.appendChild(iconNode("close"));
+        button.addEventListener("click", () => chooseFilter(select, ""));
+        line.appendChild(button);
+      }
+      line.classList.toggle("hidden", filterPanelOpen || line.children.length === 0);
+      const clearBtn = document.getElementById("clear-filters");
+      document.getElementById("active-row").classList.toggle("hidden",
+        line.classList.contains("hidden") && clearBtn.classList.contains("hidden"));
+    }
+
+    filterToggle.addEventListener("click", () => setFilterPanel(!filterPanelOpen));
+    document.getElementById("filter-done").addEventListener("click", () => setFilterPanel(false));
 
     // Filters: redraw the list whenever one changes
     filterSelects.forEach(s => s.addEventListener("change", renderList));
